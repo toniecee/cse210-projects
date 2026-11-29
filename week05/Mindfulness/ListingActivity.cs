@@ -5,25 +5,72 @@ public class ListingActivity : Activity
 {
     private int _count;
     private List<string> _prompts;
+    private List<string> _unusedPrompts;
+    private Random _random;
 
     public ListingActivity(string name, string description, int duration)
         : base(name, description, duration)
     {
         _count = 0;
-        _prompts = new List<string>();
+        _random = new Random();
+        _prompts = new List<string>
+        {
+            "Who are people that you appreciate?",
+            "What are personal strengths of yours?",
+            "Who are people that you have helped this week?",
+            "When have you felt the Holy Ghost this month?",
+            "Who are some of your personal heroes?"
+        };
+        _unusedPrompts = new List<string>();
     }
 
     public void Run()
     {
+        DisplayStartingMessage();
+
+        string prompt = GetRandomPrompt();
+        Console.WriteLine("List as many responses you can to the following prompt:");
+        Console.WriteLine($" --- {prompt} --- ");
+        Console.Write("You may begin in: ");
+        ShowCountDown(5);
+        Console.WriteLine();
+
+        _count = 0;
+        List<string> items = GetListFromUser();
+        _count = items.Count;
+
+        Console.WriteLine($"You listed {_count} items!");
+        DisplayEndingMessage();
     }
 
     public string GetRandomPrompt()
     {
-        return string.Empty;
+        if (_unusedPrompts.Count == 0)
+        {
+            _unusedPrompts = new List<string>(_prompts);
+        }
+
+        int index = _random.Next(_unusedPrompts.Count);
+        string selected = _unusedPrompts[index];
+        _unusedPrompts.RemoveAt(index);
+        return selected;
     }
 
     public List<string> GetListFromUser()
     {
-        return new List<string>();
+        List<string> responses = new List<string>();
+        DateTime endTime = DateTime.Now.AddSeconds(GetDuration());
+
+        while (DateTime.Now < endTime)
+        {
+            Console.Write("> ");
+            string item = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(item))
+            {
+                responses.Add(item.Trim());
+            }
+        }
+
+        return responses;
     }
 }
