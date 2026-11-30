@@ -46,7 +46,7 @@ public class ReflectingActivity : Activity
         Console.WriteLine("When you have something in mind, press enter to continue.");
         Console.ReadLine();
 
-        Console.WriteLine("Now ponder on each of the following questions as they related to this experience.");
+        Console.WriteLine("Now ponder on each of the following questions as they relate to this experience.");
         Console.Write("You may begin in: ");
         ShowCountDown(5);
         Console.Clear();
@@ -54,7 +54,13 @@ public class ReflectingActivity : Activity
         DateTime endTime = DateTime.Now.AddSeconds(GetDuration());
         while (DateTime.Now < endTime)
         {
-            DisplayQuestions();
+            int remainingSeconds = (int)Math.Ceiling((endTime - DateTime.Now).TotalSeconds);
+            if (remainingSeconds <= 0)
+            {
+                break;
+            }
+
+            DisplayQuestions(Math.Min(8, remainingSeconds));
         }
 
         DisplayEndingMessage();
@@ -95,11 +101,11 @@ public class ReflectingActivity : Activity
         Console.WriteLine();
     }
 
-    public void DisplayQuestions()
+    public void DisplayQuestions(int spinnerSeconds)
     {
         string question = GetRandomQuestion();
         Console.Write($"> {question} ");
-        ShowSpinner(8);
+        ShowSpinner(spinnerSeconds);
         Console.WriteLine();
     }
 }

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
+using System.Threading;
 
 public class ListingActivity : Activity
 {
@@ -39,6 +41,7 @@ public class ListingActivity : Activity
         List<string> items = GetListFromUser();
         _count = items.Count;
 
+        Console.WriteLine();
         Console.WriteLine($"You listed {_count} items!");
         DisplayEndingMessage();
     }
@@ -64,13 +67,53 @@ public class ListingActivity : Activity
         while (DateTime.Now < endTime)
         {
             Console.Write("> ");
-            string item = Console.ReadLine();
-            if (!string.IsNullOrWhiteSpace(item))
+            string line = ReadLineWithTimeout(endTime);
+
+            if (DateTime.Now <= endTime && !string.IsNullOrWhiteSpace(line))
             {
-                responses.Add(item.Trim());
+                responses.Add(line.Trim());
             }
         }
 
         return responses;
+    }
+
+    private string ReadLineWithTimeout(DateTime endTime)
+    {
+        StringBuilder currentLine = new StringBuilder();
+
+        while (DateTime.Now < endTime)
+        {
+            if (Console.KeyAvailable)
+            {
+                ConsoleKeyInfo keyInfo = Console.ReadKey(intercept: true);
+
+                if (keyInfo.Key == ConsoleKey.Enter)
+                {
+                    Console.WriteLine();
+                    return currentLine.ToString();
+                }
+                else if (keyInfo.Key == ConsoleKey.Backspace)
+                {
+                    if (currentLine.Length > 0)
+                    {
+                        currentLine.Length--;
+                        Console.Write("\b \b");
+                    }
+                }
+                else if (!char.IsControl(keyInfo.KeyChar))
+                {
+                    currentLine.Append(keyInfo.KeyChar);
+                    Console.Write(keyInfo.KeyChar);
+                }
+            }
+            else
+            {
+                Thread.Sleep(50);
+            }
+        }
+
+        Console.WriteLine();
+        return currentLine.Length > 0 ? currentLine.ToString() : null;
     }
 }
